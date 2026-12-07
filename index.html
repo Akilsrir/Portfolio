@@ -7,6 +7,32 @@
 <meta name="description" content="Akil Srirama, engineering technologist. Co-op experience in manufacturing, aerospace and energy, plus automation and robotics projects.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230E5E6F'/%3E%3Crect x='14' y='46' width='36' height='5' fill='%23F0A920'/%3E%3Ctext x='32' y='38' font-family='Arial,sans-serif' font-weight='700' font-size='28' fill='%23fff' text-anchor='middle'%3EAS%3C/text%3E%3C/svg%3E">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="cursor-swarm.min.js"></script>
+<script>
+/* Cursor swarm: plays once per visit, with a Skip button */
+(function(){
+  if(!window.CursorSwarm) return;
+  var seen = false;
+  try{ seen = sessionStorage.getItem('cs-seen') === '1'; }catch(e){}
+  if(seen || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return;
+  CursorSwarm.cloak();
+  setTimeout(function(){ document.documentElement.classList.remove('cs-cloak'); }, 3000);
+  document.addEventListener('DOMContentLoaded', function(){
+    var sw = window.cursorSwarm = new CursorSwarm({
+      cursors: 4,
+      colors: ['#0E5E6F','#F0A920','#62C3D2','#52646A'],
+      ignore: '.top, #pitch, #pitch-note, .stats strong, .sim, figure.media, .ladder, #copy-email, .cs-skip, .contact-big, .contact-phone, .hmi'
+    });
+    var skip = document.createElement('button');
+    skip.type = 'button'; skip.className = 'cs-skip'; skip.textContent = 'Skip the build';
+    skip.addEventListener('click', function(){ sw.stop({reveal:true}); skip.remove(); });
+    sw.on('done', function(){ skip.remove(); });
+    sw.init();
+    document.body.appendChild(skip);
+    try{ sessionStorage.setItem('cs-seen','1'); }catch(e){}
+  });
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -105,14 +131,14 @@ section h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,5
 .about{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:start}
 .facts{border-top:2px solid var(--ink)}
 .facts li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.facts span:first-child{color:var(--ink-soft);white-space:nowrap}
-.facts span:last-child{text-align:right;font-weight:500}
+.facts li > span:first-child{color:var(--ink-soft);white-space:nowrap}
+.facts li > span:last-child{text-align:right;font-weight:500}
 
 /* ---------- Experience ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;padding:0 0 56px}
 .stats li{border-top:3px solid var(--ink);padding-top:14px}
 .stats strong{display:block;font-family:var(--display);font-weight:700;font-size:clamp(48px,6vw,72px);line-height:1;color:var(--brand);font-variant-numeric:tabular-nums}
-.stats span{display:block;font-size:15px;color:var(--ink-soft);margin-top:6px;max-width:24ch}
+.stats li > span{display:block;font-size:15px;color:var(--ink-soft);margin-top:6px;max-width:24ch}
 
 .timeline{position:relative}
 .track{position:absolute;left:205px;top:10px;bottom:0;width:2px;background:var(--line)}
@@ -143,6 +169,7 @@ section h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,5
 .feature h3,.proj h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0 0 6px}
 .feature h3{font-size:38px}
 .stack{font:400 13px var(--mono);color:var(--ink-soft);margin-bottom:16px}
+.capstone{display:inline-block;font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--brand);border:1.5px solid var(--brand);border-radius:999px;padding:4px 11px;margin-bottom:12px}
 .states{display:flex;flex-wrap:wrap;gap:10px 0;margin:18px 0 4px;align-items:center}
 .states li{font:500 13px var(--mono);border:2px solid var(--brand);padding:5px 12px;border-radius:999px;background:var(--paper);transition:background .25s,border-color .25s,color .25s}
 .states li + li{margin-left:18px;position:relative}
@@ -205,6 +232,8 @@ figure.media img,figure.media video{display:block;width:100%;height:auto;border:
 /* ---------- Contact ---------- */
 #contact{background:var(--brand);color:var(--paper);border-top:0;padding:72px 0;box-shadow:0 0 0 100vmax var(--brand);clip-path:inset(0 -100vmax)}
 #contact p{font-size:19px}
+.contact-phone{display:inline-block;margin-top:14px;font-family:var(--display);font-weight:600;font-size:clamp(24px,4vw,40px);line-height:1.1;color:var(--paper);text-decoration:none}
+.contact-phone:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:6px}
 #contact a:focus-visible{outline-color:var(--paper)}
 .contact-big{font-family:var(--display);font-weight:600;font-size:clamp(30px,6vw,64px);line-height:1.05;word-break:break-word;color:var(--paper);text-decoration-color:var(--accent);text-decoration-thickness:4px;text-underline-offset:8px}
 .contact-big:hover{text-decoration-thickness:7px}
@@ -238,11 +267,76 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
 .ill.drawn .tint.dot-in{opacity:.15}
 
 /* ---------- Small screens ---------- */
+
+/* Skip the build button */
+.cs-skip{position:fixed;right:16px;bottom:16px;z-index:2147483001;font:600 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.cs-skip:hover{border-color:var(--brand);color:var(--brand)}
+
+/* Ladder logic demo */
+.ladder{margin-top:22px;background:var(--panel);border:1px solid var(--line);padding:18px 18px 16px}
+.ladder .lhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:500 12.5px var(--mono);color:var(--ink-soft);margin-bottom:8px}
+.ladder svg{display:block;width:100%;height:auto}
+.ladder .rail{stroke:var(--ink);stroke-width:3}
+.ladder .w{stroke:var(--line);stroke-width:2.5;fill:none;transition:stroke .15s}
+.ladder .w.live{stroke:var(--accent);stroke-width:3.5}
+.ladder .ct{stroke:var(--ink-soft);stroke-width:2.5;fill:none;transition:stroke .15s}
+.ladder .ct.live{stroke:var(--accent)}
+.ladder .coil{stroke:var(--ink-soft);stroke-width:2.5;fill:none;transition:stroke .15s}
+.ladder .coil.on{stroke:var(--accent)}
+.ladder .coilfill{fill:transparent;transition:fill .15s}
+.ladder .coilfill.on{fill:var(--accent);opacity:.25}
+.ladder .lbl{font:600 12px var(--body);fill:var(--ink)}
+.ladder .addr{font:500 10.5px var(--mono);fill:var(--ink-soft)}
+.ladder .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ladder .pb{font:600 14px var(--body);padding:8px 18px;border-radius:999px;cursor:pointer;border:2px solid var(--brand);background:none;color:var(--brand);user-select:none;touch-action:none}
+.ladder .pb.go{background:var(--brand);color:var(--paper)}
+.ladder .pb.down{transform:translateY(1px);border-color:var(--accent)}
+.ladder .state{font:500 13px var(--mono);color:var(--ink-soft);margin-left:auto}
+.ladder .state b{color:var(--ink)}
+.ladder .state.on b{color:var(--accent)}
+.ladder .hint{font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+
+
+/* Drawing title block footer */
+.titleblock{display:grid;grid-template-columns:2fr 2fr 1.2fr 1fr 1fr 1fr;border:2px solid var(--ink);margin:40px 0 28px;font-size:14px}
+.titleblock > div{padding:8px 12px;border-left:1px solid var(--ink);min-width:0}
+.titleblock > div:first-child{border-left:0}
+.titleblock small{display:block;font:500 10.5px var(--mono);color:var(--ink-soft);margin-bottom:2px}
+.titleblock strong{font-weight:500;color:var(--ink)}
+
+/* Security HMI demo */
+.hmi{margin-top:22px;background:var(--panel);border:1px solid var(--line);padding:18px 18px 16px}
+.hmi .lhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:500 12.5px var(--mono);color:var(--ink-soft);margin-bottom:12px}
+.hmi-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.hmi-mode{font:700 22px var(--display);letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;border:2px solid var(--line);color:var(--ink-soft)}
+.hmi-mode.armed{border-color:var(--brand);color:var(--brand)}
+.hmi-mode.alarm{border-color:var(--accent);background:var(--accent);color:#172326}
+@media (prefers-reduced-motion:no-preference){.hmi-mode.alarm{animation:hmiblink 1s steps(2,start) infinite}}
+@keyframes hmiblink{50%{background:transparent;color:var(--accent)}}
+.hmi .pb{font:600 14px var(--body);padding:8px 18px;border-radius:999px;cursor:pointer;border:2px solid var(--brand);background:none;color:var(--brand)}
+.hmi .pb.go{background:var(--brand);color:var(--paper)}
+.hmi-sensors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sensor{display:flex;align-items:center;gap:8px;font:500 14px var(--body);color:var(--ink);background:none;border:1px solid var(--line);padding:9px 12px;cursor:pointer;text-align:left}
+.sensor:hover{border-color:var(--brand)}
+.sensor i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:0 0 auto;transition:background .15s}
+.sensor.on{border-color:var(--accent)}
+.sensor.on i{background:var(--accent)}
+.hmi-log{list-style:none;margin:12px 0 0;padding:10px 12px;background:var(--paper);border:1px solid var(--line);font:500 12px/1.75 var(--mono);color:var(--ink-soft);height:calc(1.75em * 5 + 20px);overflow:hidden}
+.hmi-log li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmi-log li b{font-weight:500;color:var(--ink)}
+.hmi-log li.al{color:var(--accent)}
+.hmi-log li.al b{color:var(--accent)}
+.hmi .hint{font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
+
 @media (max-width:900px){
   .feature-grid{grid-template-columns:1fr;gap:24px}
   .sim{max-width:420px}
 }
 @media (max-width:760px){
+  .titleblock{grid-template-columns:1fr 1fr}
+  .titleblock > div{border-left:0;border-top:1px solid var(--ink)}
+  .titleblock > div:nth-child(-n+2){border-top:0}
+  .titleblock > div:nth-child(even){border-left:1px solid var(--ink)}
   body{font-size:16px}
   .wrap{padding:0 18px}
   .top nav{gap:14px}
@@ -327,7 +421,7 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
       <div>
         <p>I'm in my last term at McMaster, finishing a Bachelor of Automation Engineering Technology. The program is run jointly with Mohawk College, so I graduate with an Advanced Diploma in Chemical Engineering Technology too.</p>
         <p>I've done three work terms so far: Enbridge's Parkway Station, MHI Canada Aerospace, and eight months at Irving Consumer Products. That adds up to about 16 months on site. Most of my time went into quality work, like checking whether test equipment could be trusted and finding out why things failed.</p>
-        <p>At home I'm usually building something. Right now it's a chessboard that moves its own pieces and a model house run by a PLC. I've also designed and 3D printed replacement parts for machines at two of my co-ops.</p>
+        <p>At home I'm usually building something. I've built a chessboard that moves its own pieces, which was my capstone project, and a model house run by a PLC. I've also designed and 3D printed replacement parts for machines at two of my co-ops.</p>
       </div>
       <ul class="facts">
         <li><span>Available</span><span>Full-time from January 2027</span></li>
@@ -395,6 +489,7 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
       <figure class="media" data-media="cxra" data-alt="The CXRA automated chessboard" data-optional></figure>
       <div class="feature-grid">
         <div>
+          <span class="capstone">Capstone project</span>
           <h3>A chessboard that moves its own pieces <span class="fit">Fits this role</span></h3>
           <div class="stack">Chess eXecution Robotic Assembly (CXRA)</div>
           <p>You play against it like a normal board. A camera reads your move, a chess engine picks a reply, and a motorized gantry carries an electromagnet to the piece and moves it to its new square.</p>
@@ -402,7 +497,7 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
           <ul class="states" id="states" aria-label="The six steps, in order">
             <li>Idle</li><li>Scan</li><li>Validate</li><li>Compute</li><li>Execute</li><li>Reset</li>
           </ul>
-          <p class="states-note">Built with stepper motors, belt drives, an electromagnet and an ESP32. I'm currently testing the magnet's switching circuit on a separate rig.</p>
+          <p class="states-note">Built with stepper motors, belt drives, an electromagnet and an ESP32.</p>
         </div>
         <div class="sim">
           <svg id="board" viewBox="-14 -14 348 348" role="img" aria-labelledby="simcap">
@@ -440,7 +535,37 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
         </figure>
         <h3>Smart home run by a PLC <span class="fit">Fits this role</span></h3>
         <div class="stack">CODESYS, ladder logic, Raspberry Pi GPIO</div>
-        <p>I'm writing the control logic for a model home in ladder logic. I test it in simulation first, then run it on a Raspberry Pi wired to motors, sensors, LEDs and relays. Still in progress.</p>
+        <p>I wrote the control logic for a model home in ladder logic. I tested it in simulation first, then ran it on a Raspberry Pi wired to motors, sensors, LEDs and relays.</p>
+        <div class="ladder" id="ladder">
+          <div class="lhead"><span>Try it: a start/stop motor rung</span><span>Rung 000</span></div>
+          <svg viewBox="0 0 520 160" role="img" aria-label="Ladder logic rung: a Start push button in parallel with a Motor seal-in contact, in series with a normally closed Stop button, driving the Motor coil.">
+            <line class="rail" x1="20" y1="20" x2="20" y2="145"/>
+            <line class="rail" x1="500" y1="20" x2="500" y2="145"/>
+            <path class="w" id="w-in" d="M20 60 H100 M60 60 V115 H100"/>
+            <path class="w" id="w-start" d="M120 60 H160"/>
+            <path class="w" id="w-seal" d="M120 115 H160 V60"/>
+            <path class="w" id="w-mid" d="M160 60 H250"/>
+            <path class="w" id="w-out" d="M270 60 H413 M447 60 H500"/>
+            <g class="ct" id="c-start"><line x1="100" y1="44" x2="100" y2="76"/><line x1="120" y1="44" x2="120" y2="76"/></g>
+            <g class="ct" id="c-seal"><line x1="100" y1="99" x2="100" y2="131"/><line x1="120" y1="99" x2="120" y2="131"/></g>
+            <g class="ct" id="c-stop"><line x1="250" y1="44" x2="250" y2="76"/><line x1="270" y1="44" x2="270" y2="76"/><line x1="246" y1="76" x2="274" y2="44"/></g>
+            <circle class="coilfill" id="coil-fill" cx="430" cy="60" r="14"/>
+            <g class="coil" id="coil"><path d="M422 44 Q410 60 422 76"/><path d="M438 44 Q450 60 438 76"/></g>
+            <text class="lbl" x="110" y="34" text-anchor="middle">START</text>
+            <text class="addr" x="110" y="92" text-anchor="middle">I:0/0</text>
+            <text class="lbl" x="110" y="150" text-anchor="middle">MOTOR</text>
+            <text class="lbl" x="260" y="34" text-anchor="middle">STOP</text>
+            <text class="addr" x="260" y="92" text-anchor="middle">I:0/1</text>
+            <text class="lbl" x="430" y="34" text-anchor="middle">MOTOR</text>
+            <text class="addr" x="430" y="92" text-anchor="middle">O:0/0</text>
+          </svg>
+          <div class="controls">
+            <button type="button" class="pb go" data-pb="start">Start</button>
+            <button type="button" class="pb" data-pb="stop">Stop</button>
+            <span class="state" id="lstate" aria-live="polite">Motor <b>stopped</b></span>
+          </div>
+          <p class="hint">Hold Start, then let go. The MOTOR contact seals the rung in, so the motor keeps running. Stop is wired normally closed, so pressing it breaks the rung.</p>
+        </div>
       </article>
       <article class="proj" data-tags="controls">
         <figure class="media" data-media="mini-home" data-alt="Mini smart home and security system model">
@@ -456,6 +581,23 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
         <h3>Mini smart home and security system <span class="fit">Fits this role</span></h3>
         <div class="stack">Dual Arduinos, MQTT, custom HMI</div>
         <p>A scale model house with a working alarm. Two Arduinos run more than 20 sensors and actuators, and a screen I built logs every event and sends email alerts in real time.</p>
+        <div class="hmi" id="hmi">
+          <div class="lhead"><span>Try it: the security HMI</span><span>MQTT</span></div>
+          <div class="hmi-top">
+            <span class="hmi-mode" id="hmi-mode">Disarmed</span>
+            <div class="hmi-arm">
+              <button type="button" class="pb go" id="hmi-armbtn">Arm</button>
+            </div>
+          </div>
+          <div class="hmi-sensors" role="group" aria-label="Sensors">
+            <button type="button" class="sensor" data-topic="home/door/front" data-on="OPEN" data-off="CLOSED"><i></i>Front door</button>
+            <button type="button" class="sensor" data-topic="home/window/kitchen" data-on="OPEN" data-off="CLOSED"><i></i>Kitchen window</button>
+            <button type="button" class="sensor" data-topic="home/motion/hall" data-on="MOTION" data-off="CLEAR"><i></i>Hall motion</button>
+            <button type="button" class="sensor" data-topic="home/door/garage" data-on="OPEN" data-off="CLOSED"><i></i>Garage door</button>
+          </div>
+          <ol class="hmi-log" id="hmi-log" aria-live="polite" aria-label="Event log"></ol>
+          <p class="hint">Arm the system, then open a door. Each sensor publishes to an MQTT topic and the HMI logs it. In the real model, an alarm also sends an email alert.</p>
+        </div>
       </article>
       <article class="proj" data-tags="design manufacturing">
         <figure class="media" data-media="tooling" data-alt="3D printed industrial replacement parts">
@@ -550,16 +692,27 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
 
   <section id="contact">
     <h2>Get in touch</h2>
-    <p>I'm looking for a full-time role in the GTA starting January 2027. Email is the quickest way to reach me.</p>
+    <p>I'm looking for a full-time role in the GTA starting January 2027. Email or call, whichever is easier.</p>
     <a class="contact-big" href="mailto:akilsrirama2004@gmail.com">akilsrirama2004@gmail.com</a>
+    <div><a class="contact-phone" href="tel:+19058057275">905-805-7275</a></div>
     <div class="links">
+      <button class="btn copy-email" type="button" id="copy-email">Copy email</button>
       <a class="btn" href="https://www.linkedin.com/in/akilsrirama">LinkedIn</a>
       <a class="btn solid" href="assets/Akil_Srirama_Resume.pdf" download>Download resume</a>
     </div>
   </section>
   </main>
 
-  <footer>Akil Srirama, Milton, Ontario</footer>
+  <footer>
+    <div class="titleblock">
+      <div><small>Title</small><strong>Engineering portfolio</strong></div>
+      <div><small>Drawn by</small><strong>Akil Srirama</strong></div>
+      <div><small>Location</small><strong>Milton, ON</strong></div>
+      <div><small>Rev.</small><strong>Dec 2026</strong></div>
+      <div><small>Scale</small><strong>NTS</strong></div>
+      <div><small>Sheet</small><strong>1 of 1</strong></div>
+    </div>
+  </footer>
 </div>
 
 <script>
@@ -880,6 +1033,95 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(draw); } }, {passive:true});
   addEventListener('resize', draw); draw();
+})();
+
+/* ---------- Ladder logic demo: Start/Stop seal-in rung ---------- */
+(function(){
+  var box = document.getElementById('ladder'); if(!box) return;
+  var start = false, stop = false, motor = false;
+  var $ = function(id){ return document.getElementById(id); };
+  var state = $('lstate');
+  function scan(){
+    motor = (start || motor) && !stop;
+    var path = start || motor, out = path && !stop;
+    $('w-in').classList.add('live');
+    $('c-start').classList.toggle('live', start);
+    $('w-start').classList.toggle('live', start);
+    $('c-seal').classList.toggle('live', motor);
+    $('w-seal').classList.toggle('live', motor);
+    $('w-mid').classList.toggle('live', path);
+    $('c-stop').classList.toggle('live', path && !stop);
+    $('w-out').classList.toggle('live', out);
+    $('coil').classList.toggle('on', motor);
+    $('coil-fill').classList.toggle('on', motor);
+    state.classList.toggle('on', motor);
+    state.innerHTML = 'Motor <b>' + (motor ? 'running' : 'stopped') + '</b>';
+  }
+  box.querySelectorAll('.pb').forEach(function(b){
+    var which = b.dataset.pb;
+    function set(v){ if(which === 'start') start = v; else stop = v; b.classList.toggle('down', v); scan(); }
+    b.addEventListener('pointerdown', function(e){ b.setPointerCapture && b.setPointerCapture(e.pointerId); set(true); });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ b.addEventListener(ev, function(){ if(b.classList.contains('down')) set(false); }); });
+    b.addEventListener('keydown', function(e){ if((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); set(true); } });
+    b.addEventListener('keyup', function(e){ if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); set(false); } });
+  });
+  scan();
+})();
+
+/* ---------- Copy email ---------- */
+(function(){
+  var b = document.getElementById('copy-email'); if(!b) return;
+  var email = 'akilsrirama2004@gmail.com', t;
+  b.addEventListener('click', function(){
+    function done(){ b.textContent = 'Copied'; clearTimeout(t); t = setTimeout(function(){ b.textContent = 'Copy email'; }, 1600); }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(email).then(done, fallback); } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea'); ta.value = email; ta.setAttribute('readonly',''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ b.textContent = email; }
+      ta.remove();
+    }
+  });
+})();
+
+/* ---------- Security HMI demo: sensors publish to MQTT topics ---------- */
+(function(){
+  var box = document.getElementById('hmi'); if(!box) return;
+  var mode = document.getElementById('hmi-mode'), armBtn = document.getElementById('hmi-armbtn'), log = document.getElementById('hmi-log');
+  var armed = false, alarm = false;
+  function stamp(){ var d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function(n){ return (n < 10 ? '0' : '') + n; }).join(':'); }
+  function add(topic, msg, isAlarm){
+    var li = document.createElement('li'); if(isAlarm) li.className = 'al';
+    li.innerHTML = stamp() + '  ' + topic + '  <b>' + msg + '</b>';
+    log.appendChild(li);
+    while(log.children.length > 5) log.removeChild(log.firstChild);
+  }
+  function show(){
+    mode.className = 'hmi-mode' + (alarm ? ' alarm' : armed ? ' armed' : '');
+    mode.textContent = alarm ? 'Alarm' : armed ? 'Armed' : 'Disarmed';
+    armBtn.textContent = armed ? 'Disarm' : 'Arm';
+    armBtn.classList.toggle('go', !armed);
+  }
+  armBtn.addEventListener('click', function(){
+    armed = !armed; alarm = false;
+    add('home/alarm/state', armed ? 'ARMED' : 'DISARMED');
+    show();
+  });
+  box.querySelectorAll('.sensor').forEach(function(b){
+    b.addEventListener('click', function(){
+      var on = b.classList.toggle('on');
+      b.setAttribute('aria-pressed', on);
+      add(b.dataset.topic, on ? b.dataset.on : b.dataset.off);
+      if(on && armed && !alarm){
+        alarm = true; show();
+        add('home/alarm/state', 'ALARM', true);
+        add('notify/email', 'ALERT SENT', true);
+      }
+    });
+    b.setAttribute('aria-pressed', 'false');
+  });
+  add('home/alarm/state', 'DISARMED');
+  show();
 })();
 </script>
 </body>
