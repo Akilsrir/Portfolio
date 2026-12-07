@@ -9,7 +9,6 @@
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="cursor-swarm.min.js"></script>
 <script>
-/* Cursor swarm: plays once per visit, with a Skip button */
 (function(){
   if(!window.CursorSwarm) return;
   var seen = false;
@@ -37,15 +36,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* ---------- Colours and fonts (change these to restyle the whole site) ---------- */
 :root{
   --paper:#FAFBF9;
   --panel:#FFFFFF;
   --ink:#172326;
   --ink-soft:#52646A;
-  --brand:#0E5E6F;      /* deep teal */
-  --accent:#F0A920;     /* saffron */
-  --tint:#E4EFF0;
+  --brand:#0E5E6F;  --accent:#F0A920;  --tint:#E4EFF0;
   --line:#D5DEDF;
   --sq-dark:#BCD6DA;
   --sq-light:#F3F7F7;
@@ -72,7 +68,6 @@ p{margin:0 0 1em;max-width:66ch}
 ul{margin:0;padding:0;list-style:none}
 .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
 
-/* ---------- Top bar ---------- */
 .top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:22px;min-height:56px}
 .top nav{margin-left:auto}
@@ -86,7 +81,6 @@ ul{margin:0;padding:0;list-style:none}
 .theme span{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .4s}
 :root[data-theme="dark"] .theme span{transform:rotate(180deg)}
 
-/* ---------- Hero ---------- */
 .hero{padding:64px 0 56px;position:relative;isolation:isolate}
 .hero::before{
   content:"";position:absolute;z-index:-1;inset:0 -32px;
@@ -124,7 +118,6 @@ ul{margin:0;padding:0;list-style:none}
 .btn.solid:hover{background:var(--ink);border-color:var(--ink)}
 .btn:disabled{opacity:.55;cursor:default}
 
-/* ---------- Sections ---------- */
 section{padding:56px 0;border-top:3px solid var(--brand);scroll-margin-top:56px}
 section h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,52px);line-height:1;margin:0 0 32px}
 
@@ -134,7 +127,6 @@ section h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,5
 .facts li > span:first-child{color:var(--ink-soft);white-space:nowrap}
 .facts li > span:last-child{text-align:right;font-weight:500}
 
-/* ---------- Experience ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;padding:0 0 56px}
 .stats li{border-top:3px solid var(--ink);padding-top:14px}
 .stats strong{display:block;font-family:var(--display);font-weight:700;font-size:clamp(48px,6vw,72px);line-height:1;color:var(--brand);font-variant-numeric:tabular-nums}
@@ -153,7 +145,6 @@ section h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,5
 .points li{position:relative;padding-left:22px;margin-bottom:8px;max-width:70ch;transition:color .2s}
 .points li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--brand);transition:all .2s}
 
-/* ---------- "What are you hiring for" highlighting ---------- */
 .focused .points li{color:var(--ink-soft)}
 .focused .points li.hit{color:var(--ink);font-weight:500}
 .focused .points li.hit::before{background:var(--accent);height:10px;width:10px;top:.48em;border-radius:50%}
@@ -163,7 +154,6 @@ section h2{font-family:var(--display);font-weight:600;font-size:clamp(36px,5vw,5
 .focused .skills > div.hit{box-shadow:inset 5px 0 0 var(--accent);padding-left:16px}
 .focused .skills > div.hit .chips li{color:var(--ink);border-color:var(--accent)}
 
-/* ---------- Projects ---------- */
 .feature{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--accent);padding:32px;margin-bottom:32px}
 .feature-grid{display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:start}
 .feature h3,.proj h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0 0 6px}
@@ -213,14 +203,12 @@ figure.media img,figure.media video{display:block;width:100%;height:auto;border:
 .ill .amber-s{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
 .ill .tint{fill:currentColor;opacity:.15;stroke:none}
 
-/* ---------- Skills ---------- */
 .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px}
 .skills > div{padding:18px 0;border-bottom:1px solid var(--line);transition:box-shadow .2s,padding .2s}
 .skills h3{font:600 16px var(--body);margin:0 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips li{font-size:14px;line-height:1.3;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);transition:border-color .2s,color .2s,background .2s}
 
-/* ---------- Education ---------- */
 .school{padding:20px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .school:first-of-type{border-top:0;padding-top:0}
 .school h3{font-family:var(--display);font-weight:600;font-size:28px;margin:0;line-height:1.1}
@@ -229,7 +217,6 @@ figure.media img,figure.media video{display:block;width:100%;height:auto;border:
 .courses{margin-top:28px;font-size:15.5px;color:var(--ink-soft);max-width:none}
 .courses strong{color:var(--ink)}
 
-/* ---------- Contact ---------- */
 #contact{background:var(--brand);color:var(--paper);border-top:0;padding:72px 0;box-shadow:0 0 0 100vmax var(--brand);clip-path:inset(0 -100vmax)}
 #contact p{font-size:19px}
 .contact-phone{display:inline-block;margin-top:14px;font-family:var(--display);font-weight:600;font-size:clamp(24px,4vw,40px);line-height:1.1;color:var(--paper);text-decoration:none}
@@ -244,7 +231,6 @@ figure.media img,figure.media video{display:block;width:100%;height:auto;border:
 .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
 
-/* ---------- Motion ---------- */
 @keyframes reveal{from{clip-path:inset(0 0 100% 0);transform:translateY(40px)}to{clip-path:inset(-10% 0 -10% 0);transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -266,13 +252,10 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
 .ill.drawn .dot-in{opacity:1}
 .ill.drawn .tint.dot-in{opacity:.15}
 
-/* ---------- Small screens ---------- */
 
-/* Skip the build button */
 .cs-skip{position:fixed;right:16px;bottom:16px;z-index:2147483001;font:600 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .cs-skip:hover{border-color:var(--brand);color:var(--brand)}
 
-/* Ladder logic demo */
 .ladder{margin-top:22px;background:var(--panel);border:1px solid var(--line);padding:18px 18px 16px}
 .ladder .lhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:500 12.5px var(--mono);color:var(--ink-soft);margin-bottom:8px}
 .ladder svg{display:block;width:100%;height:auto}
@@ -297,14 +280,12 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
 .ladder .hint{font-size:13.5px;color:var(--ink-soft);margin:10px 0 0}
 
 
-/* Drawing title block footer */
 .titleblock{display:grid;grid-template-columns:2fr 2fr 1.2fr 1fr 1fr 1fr;border:2px solid var(--ink);margin:40px 0 28px;font-size:14px}
 .titleblock > div{padding:8px 12px;border-left:1px solid var(--ink);min-width:0}
 .titleblock > div:first-child{border-left:0}
 .titleblock small{display:block;font:500 10.5px var(--mono);color:var(--ink-soft);margin-bottom:2px}
 .titleblock strong{font-weight:500;color:var(--ink)}
 
-/* Security HMI demo */
 .hmi{margin-top:22px;background:var(--panel);border:1px solid var(--line);padding:18px 18px 16px}
 .hmi .lhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font:500 12.5px var(--mono);color:var(--ink-soft);margin-bottom:12px}
 .hmi-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -718,9 +699,6 @@ footer{padding:20px 0;font-size:14px;color:var(--ink-soft)}
 <script>
 var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- "What are you hiring for?" ----------
-   To change what a button says, edit the text in PITCH below.
-   To change what gets marked, edit the data-tags on each bullet, project and skill. */
 (function(){
   var PITCH = {
     all: "I'm an engineering technologist graduating from McMaster this December. I've done three co-op terms in energy, aerospace and manufacturing, and I build robots and automation projects in my own time.",
@@ -769,7 +747,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   set('all');
 })();
 
-/* ---------- CXRA simulation ---------- */
 (function(){
   var NS = 'http://www.w3.org/2000/svg';
   var S = 40;
@@ -779,18 +756,16 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(parent) parent.appendChild(e);
     return e;
   }
-  function pos(sq){ // "e4" -> centre point
+  function pos(sq){
     var f = sq.charCodeAt(0) - 97, r = +sq[1];
     return { x: f*S + S/2, y: (8 - r)*S + S/2 };
   }
 
-  // Board
   var sqG = document.getElementById('squares');
   for(var r = 0; r < 8; r++) for(var f = 0; f < 8; f++){
     el('rect', {x:f*S, y:r*S, width:S, height:S, 'class':(r+f)%2 ? 'sq-d' : 'sq-l'}, sqG);
   }
 
-  // Pieces (position after 1.e4 e5, with the human's e7-e5 just played)
   var setup = [
     ['K','w','e1'],['Q','w','d1'],['N','w','b1'],['N','w','g1'],['P','w','d2'],['P','w','f2'],['P','w','e4'],
     ['K','b','e8'],['Q','b','d8'],['N','b','b8'],['N','b','g8'],['P','b','d7'],['P','b','f7'],['P','b','e5']
@@ -833,7 +808,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function wait(ms){ return new Promise(function(d){ setTimeout(d, REDUCED ? Math.min(ms, 300) : ms); }); }
   function moveTo(sq, ms){
     var from = {x:at.x, y:at.y}, to = typeof sq === 'string' ? pos(sq) : sq;
-    // H-bot style: travel along X, then along Y
     return tween(ms/2, function(k){ placeGantry(from.x + (to.x - from.x)*k, from.y); })
       .then(function(){ return tween(ms/2, function(k){ placeGantry(to.x, from.y + (to.y - from.y)*k); }); });
   }
@@ -906,9 +880,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 })();
 
-/* ---------- Project media: real photos or videos replace the drawings ----------
-   Drop a file in /assets named after data-media (e.g. cxra.mp4, plc-home.jpg).
-   .mp4 is tried first, then .jpg, .png, .webp. If none exists, the drawing stays. */
 (function(){
   document.querySelectorAll('figure.media').forEach(function(fig){
     var name = fig.dataset.media, alt = fig.dataset.alt || '';
@@ -933,7 +904,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 })();
 
-/* ---------- Scroll progress along the top bar ---------- */
 (function(){
   var bar = document.querySelector('.progress'), ticking = false;
   function draw(){
@@ -945,7 +915,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize', draw); draw();
 })();
 
-/* ---------- Project drawings sketch themselves the first time they scroll into view ---------- */
 (function(){
   if(REDUCED || !('IntersectionObserver' in window)) return;
   var ills = document.querySelectorAll('.ill');
@@ -975,7 +944,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   ills.forEach(function(svg){ io.observe(svg); });
 })();
 
-/* ---------- Light / dark switch ---------- */
 (function(){
   var root = document.documentElement, btn = document.getElementById('theme');
   btn.addEventListener('click', function(){
@@ -986,7 +954,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 })();
 
-/* ---------- Top bar shows which section you're in ---------- */
 (function(){
   var links = {}, secs = document.querySelectorAll('main section'), ticking = false;
   document.querySelectorAll('.top nav a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
@@ -1001,7 +968,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize', draw); draw();
 })();
 
-/* ---------- Numbers count up once ---------- */
 (function(){
   var nums = document.querySelectorAll('.stats strong');
   if(REDUCED || !('IntersectionObserver' in window)) return;
@@ -1020,7 +986,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   nums.forEach(function(n){ io.observe(n); });
 })();
 
-/* ---------- Experience timeline fills as you scroll ---------- */
 (function(){
   var tl = document.querySelector('.timeline'); if(!tl) return;
   var fill = tl.querySelector('.track i'), jobs = tl.querySelectorAll('.job'), ticking = false;
@@ -1035,7 +1000,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('resize', draw); draw();
 })();
 
-/* ---------- Ladder logic demo: Start/Stop seal-in rung ---------- */
 (function(){
   var box = document.getElementById('ladder'); if(!box) return;
   var start = false, stop = false, motor = false;
@@ -1068,7 +1032,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   scan();
 })();
 
-/* ---------- Copy email ---------- */
 (function(){
   var b = document.getElementById('copy-email'); if(!b) return;
   var email = 'akilsrirama2004@gmail.com', t;
@@ -1084,7 +1047,6 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 })();
 
-/* ---------- Security HMI demo: sensors publish to MQTT topics ---------- */
 (function(){
   var box = document.getElementById('hmi'); if(!box) return;
   var mode = document.getElementById('hmi-mode'), armBtn = document.getElementById('hmi-armbtn'), log = document.getElementById('hmi-log');
