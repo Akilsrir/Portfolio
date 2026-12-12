@@ -34,7 +34,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&family=Geist:wght@100..900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#FAFBF9;
@@ -1158,6 +1158,104 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('main section').forEach(function(sec){
       Array.prototype.forEach.call(sec.children, function(el, i){ el.style.transitionDelay = Math.min(i, 4) * 70 + 'ms'; io.observe(el); });
     });
+  });
+})();
+</script>
+<style>
+.vw-w{display:inline-block;white-space:nowrap}
+.vw-l{display:inline-block}
+.vw-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+<script>
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return;
+  var REACH = 110, PAD = 6, TAU = 0.25, items = [], pending = [], mx = -1e5, my = -1e5, last = 0, running = false;
+
+  function split(h){
+    Array.from(h.childNodes).forEach(function(n){
+      if(n.nodeType === 1 && !n.classList.contains('fit')) h.replaceChild(document.createTextNode(n.textContent), n);
+    });
+    h.normalize();
+    var from = parseInt(getComputedStyle(h).fontWeight, 10) || 400;
+    var isDisplay = /Newsreader/i.test(getComputedStyle(h).fontFamily);
+    var to = Math.min(isDisplay ? 800 : 900, from + 300);
+    var letters = [];
+    Array.from(h.childNodes).forEach(function(node){
+      if(node.nodeType !== 3 || !node.nodeValue.trim()) return;
+      var frag = document.createDocumentFragment();
+      var sr = document.createElement('span');
+      sr.className = 'vw-sr'; sr.textContent = node.nodeValue;
+      var vis = document.createElement('span');
+      vis.setAttribute('aria-hidden', 'true');
+      node.nodeValue.split(/(\s+)/).forEach(function(part){
+        if(!part) return;
+        if(/^\s+$/.test(part)){ vis.appendChild(document.createTextNode(part)); return; }
+        var w = document.createElement('span'); w.className = 'vw-w';
+        Array.from(part).forEach(function(ch){
+          var l = document.createElement('span'); l.className = 'vw-l'; l.textContent = ch;
+          l.style.fontVariationSettings = "'wght' " + from;
+          w.appendChild(l); letters.push({el:l, f:0});
+        });
+        vis.appendChild(w);
+      });
+      frag.appendChild(sr); frag.appendChild(vis);
+      node.parentNode.replaceChild(frag, node);
+    });
+    items.push({h:h, from:from, to:to, letters:letters});
+  }
+
+  function ready(h){
+    var sw = window.cursorSwarm;
+    if(!sw || sw.state === 'stopped' || sw.state === 'destroyed') return true;
+    var rec = (sw.records || []).find(function(r){ return r.el === h; });
+    return !rec || rec.state === 'built';
+  }
+
+  function claim(){
+    pending = pending.filter(function(h){ if(ready(h)){ split(h); return false; } return true; });
+  }
+
+  function frame(now){
+    var dt = Math.min(0.1, Math.max(0, (now - (last || now)) / 1000));
+    last = now;
+    var a = 1 - Math.exp(-dt / TAU), active = false;
+    items.forEach(function(it){
+      var boxes = it.letters.map(function(L){ return L.el.getBoundingClientRect(); });
+      var over = boxes.some(function(b){
+        return mx >= b.left - PAD && mx <= b.right + PAD && my >= b.top - PAD && my <= b.bottom + PAD;
+      });
+      if(over){
+        var l = Infinity, r = -Infinity, t = Infinity, btm = -Infinity;
+        boxes.forEach(function(b){ l = Math.min(l, b.left); r = Math.max(r, b.right); t = Math.min(t, b.top); btm = Math.max(btm, b.bottom); });
+        over = mx >= l - PAD && mx <= r + PAD && my >= t - PAD && my <= btm + PAD;
+      }
+      it.letters.forEach(function(L, i){
+        var target = 0;
+        if(over){
+          var b = boxes[i];
+          var dx = mx - (b.left + b.width / 2), dy = my - (b.top + b.height / 2);
+          target = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / REACH);
+        }
+        if(target === 0 && L.f === 0) return;
+        L.f += (target - L.f) * a;
+        if(L.f < 0.002 && target === 0) L.f = 0;
+        if(L.f > 0 || target > 0) active = true;
+        L.el.style.fontVariationSettings = "'wght' " + Math.round(it.from + (it.to - it.from) * L.f);
+      });
+    });
+    if(active) requestAnimationFrame(frame); else { running = false; last = 0; }
+  }
+
+  function kick(){ if(!running && items.length){ running = true; requestAnimationFrame(frame); } }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    pending = Array.from(document.querySelectorAll('main h2, main h3'));
+    addEventListener('mousemove', function(e){
+      mx = e.clientX; my = e.clientY;
+      if(pending.length) claim();
+      kick();
+    }, {passive:true});
+    addEventListener('scroll', kick, {passive:true});
   });
 })();
 </script>
