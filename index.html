@@ -17,13 +17,15 @@
   document.addEventListener('DOMContentLoaded', function(){
     var sw = window.cursorSwarm = new CursorSwarm({
       cursors: 4,
+      speed: 1.25,
       colors: ['#25A98D','#DDE8E5','#5FC7B0','#8CA2A0'],
-      ignore: '.top, .iso-wrap, .bg-fx, #pitch, #pitch-note, .stats strong, .sim, figure.media, .ladder, #copy-email, .cs-skip, .contact-big, .contact-phone, .hmi'
+      ignore: '.top, .iso-wrap, .bg-fx, .titleblock, #pitch, #pitch-note, .stats strong, .sim, figure.media, .ladder, #copy-email, .cs-skip, .contact-big, .contact-phone, .hmi'
     });
     var skip = document.createElement('button');
     skip.type = 'button'; skip.className = 'cs-skip'; skip.textContent = 'Skip the build';
     skip.addEventListener('click', function(){ sw.stop({reveal:true}); skip.remove(); });
     sw.on('done', function(){ skip.remove(); });
+    sw.on('build', function(){ if(window.SFX) SFX.play('type'); });
     sw.init();
     document.body.appendChild(skip);
   });
@@ -437,6 +439,7 @@ html:root[data-theme="light"]{
       <a class="opt" href="#education">Education</a>
       <a href="#contact">Contact</a>
     </nav>
+    <button class="theme snd" type="button" id="snd" aria-pressed="false" aria-label="Sound effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="theme" type="button" id="theme" aria-label="Switch between light and dark mode"><span></span></button>
   </div>
 </div>
@@ -778,6 +781,7 @@ html:root[data-theme="light"]{
 
 <script>
 var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snd(n){ if(window.SFX) SFX.play(n); }
 
 (function(){
   var PITCH = {
@@ -823,7 +827,7 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       note.textContent = 'Pick one and the page will mark the work that matters for that kind of role.';
     }
   }
-  btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.focus); }); });
+  btns.forEach(function(b){ b.addEventListener('click', function(){ snd('click'); set(b.dataset.focus); }); });
   set('all');
 })();
 
@@ -894,6 +898,7 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setState(i, text){
     states.forEach(function(li, j){ li.classList.toggle('cur', j === i); });
     cap.textContent = text;
+    if(i >= 0) snd('tick');
   }
   function mark(sq, cls){
     var c = pos(sq);
@@ -931,14 +936,14 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     setState(4, 'Execute. The arm travels to the knight.');
     await moveTo('g1', 1300);
-    mag.classList.add('on'); car.classList.add('on'); cap.textContent = 'Execute. Magnet on, knight picked up.';
+    mag.classList.add('on'); car.classList.add('on'); cap.textContent = 'Execute. Magnet on, knight picked up.'; snd('pick');
     carrying = pieces.g1; carrying.g.parentNode.appendChild(carrying.g);
     await wait(500);
     cap.textContent = 'Execute. Carrying the knight to its new square.';
     await moveTo('f3', 1000);
     mag.classList.remove('on'); car.classList.remove('on'); carrying = null;
     pieces.f3 = pieces.g1; delete pieces.g1;
-    cap.textContent = 'Execute. Magnet off, knight placed.';
+    cap.textContent = 'Execute. Magnet off, knight placed.'; snd('thunk');
     await wait(500);
 
     setState(5, 'Reset. The arm goes back to its corner.');
@@ -1044,6 +1049,7 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var next = now === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try{ localStorage.setItem('theme', next); }catch(e){}
+    snd('click');
   });
 })();
 
@@ -1081,12 +1087,20 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 (function(){
   var tl = document.querySelector('.timeline'); if(!tl) return;
-  var fill = tl.querySelector('.track i'), jobs = tl.querySelectorAll('.job'), ticking = false;
+  var fill = tl.querySelector('.track i'), jobs = tl.querySelectorAll('.job'), ticking = false, primed = false;
+  var head = document.createElement('b'); tl.querySelector('.track').appendChild(head);
   function draw(){
     var r = tl.getBoundingClientRect();
     var px = Math.max(0, Math.min(r.height, innerHeight * 0.55 - r.top));
     fill.style.height = px + 'px';
-    jobs.forEach(function(j){ j.classList.toggle('reached', j.offsetTop <= px); });
+    head.style.transform = 'translateY(' + px + 'px)';
+    head.classList.toggle('on', px > 0 && px < r.height - 2);
+    jobs.forEach(function(j){
+      var now = j.offsetTop <= px, was = j.classList.contains('reached');
+      if(now && !was && primed && !REDUCED){ j.classList.remove('ping'); void j.offsetWidth; j.classList.add('ping'); }
+      j.classList.toggle('reached', now);
+    });
+    primed = true;
     ticking = false;
   }
   addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(draw); } }, {passive:true});
@@ -1099,7 +1113,9 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function(id){ return document.getElementById(id); };
   var state = $('lstate');
   function scan(){
+    var was = motor;
     motor = (start || motor) && !stop;
+    if(motor !== was && window.SFX) SFX.hum(motor);
     var path = start || motor, out = path && !stop;
     $('w-in').classList.add('live');
     $('c-start').classList.toggle('live', start);
@@ -1116,7 +1132,7 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   box.querySelectorAll('.pb').forEach(function(b){
     var which = b.dataset.pb;
-    function set(v){ if(which === 'start') start = v; else stop = v; b.classList.toggle('down', v); scan(); }
+    function set(v){ if(which === 'start') start = v; else stop = v; b.classList.toggle('down', v); snd(v ? 'relay' : 'release'); scan(); }
     b.addEventListener('pointerdown', function(e){ b.setPointerCapture && b.setPointerCapture(e.pointerId); set(true); });
     ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ b.addEventListener(ev, function(){ if(b.classList.contains('down')) set(false); }); });
     b.addEventListener('keydown', function(e){ if((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); set(true); } });
@@ -1129,7 +1145,7 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var b = document.getElementById('copy-email'); if(!b) return;
   var email = 'akilsrirama2004@gmail.com', t;
   b.addEventListener('click', function(){
-    function done(){ b.textContent = 'Copied'; clearTimeout(t); t = setTimeout(function(){ b.textContent = 'Copy email'; }, 1600); }
+    function done(){ snd('sent'); b.textContent = 'Copied'; clearTimeout(t); t = setTimeout(function(){ b.textContent = 'Copy email'; }, 1600); }
     if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(email).then(done, fallback); } else { fallback(); }
     function fallback(){
       var ta = document.createElement('textarea'); ta.value = email; ta.setAttribute('readonly',''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
@@ -1159,16 +1175,18 @@ var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   armBtn.addEventListener('click', function(){
     armed = !armed; alarm = false;
+    snd(armed ? 'arm' : 'disarm');
     add('home/alarm/state', armed ? 'ARMED' : 'DISARMED');
     show();
   });
   box.querySelectorAll('.sensor').forEach(function(b){
     b.addEventListener('click', function(){
-      var on = b.classList.toggle('on');
+      var on = b.classList.toggle('on'); snd('click');
       b.setAttribute('aria-pressed', on);
       add(b.dataset.topic, on ? b.dataset.on : b.dataset.off);
       if(on && armed && !alarm){
         alarm = true; show();
+        snd('alarm'); setTimeout(function(){ snd('sent'); }, 520);
         add('home/alarm/state', 'ALARM', true);
         add('notify/email', 'ALERT SENT', true);
       }
@@ -1771,6 +1789,283 @@ html.lg-refract #contact .btn:not(.solid){-webkit-backdrop-filter:none;backdrop-
     }
     kick();
   });
+})();
+</script>
+<style>
+.snd{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-right:-12px;color:var(--ink)}
+.snd svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.snd svg path:first-child{fill:currentColor;stroke:none}
+.snd .on{display:none}
+.snd[aria-pressed="true"] .on{display:inline}
+.snd[aria-pressed="true"] .off{display:none}
+.snd[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+@media (max-width:600px){.snd{display:none}}
+</style>
+<script>
+(function(){
+  var btn = document.getElementById('snd'); if(!btn) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC){ btn.remove(); return; }
+  var on = false, ctx = null, out = null, noiseBuf = null, humNodes = null, humWant = false, lastType = 0;
+  try{ on = localStorage.getItem('sound') === 'on'; }catch(e){}
+  function ready(){
+    if(!ctx){
+      ctx = new AC();
+      out = ctx.createGain(); out.gain.value = .55;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000;
+      out.connect(lp); lp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .25, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for(var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+    return ctx.state !== 'closed';
+  }
+  function env(g, t, peak, attack, decay){
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  }
+  function tone(type, f1, f2, t, peak, attack, decay){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t);
+    if(f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + attack + decay);
+    env(g, t, peak, attack, decay);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + attack + decay + .02);
+  }
+  function noise(t, peak, decay, ftype, freq, q){
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; f.type = ftype; f.frequency.value = freq; f.Q.value = q || 1;
+    env(g, t, peak, .001, decay);
+    s.connect(f); f.connect(g); g.connect(out);
+    s.start(t, Math.random() * .2); s.stop(t + decay + .02);
+  }
+  var SOUNDS = {
+    click: function(t){ noise(t, .16, .018, 'bandpass', 3200, 1.4); tone('sine', 1900, 1500, t, .035, .001, .025); },
+    type: function(t){ var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = 1400; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .05); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .2); s.stop(t + .06); },
+    tick: function(t){ tone('sine', 1650, 1650, t, .05, .002, .035); },
+    pick: function(t){ tone('triangle', 260, 380, t, .07, .004, .07); noise(t, .05, .02, 'bandpass', 1800, 2); },
+    thunk: function(t){ tone('sine', 150, 70, t, .2, .003, .12); noise(t, .09, .03, 'lowpass', 900, .8); },
+    relay: function(t){ noise(t, .22, .02, 'bandpass', 1500, 1.6); noise(t + .022, .12, .025, 'bandpass', 2400, 1.6); tone('sine', 130, 90, t, .09, .002, .05); },
+    release: function(t){ noise(t, .1, .018, 'bandpass', 2000, 1.6); },
+    arm: function(t){ tone('sine', 660, 660, t, .07, .004, .07); tone('sine', 990, 990, t + .1, .07, .004, .09); },
+    disarm: function(t){ tone('sine', 990, 990, t, .06, .004, .07); tone('sine', 660, 660, t + .1, .06, .004, .09); },
+    alarm: function(t){ for(var i = 0; i < 3; i++){ tone('triangle', 1250, 1700, t + i * .15, .06, .005, .1); } },
+    sent: function(t){ tone('sine', 620, 1240, t, .06, .004, .09); tone('sine', 1240, 1240, t + .08, .035, .003, .07); },
+    toggle: function(t){ tone('sine', 880, 1320, t, .05, .003, .07); }
+  };
+  function play(name){
+    if(!on || document.hidden || !SOUNDS[name]) return;
+    if(name === 'type'){ var n = performance.now(); if(n - lastType < 55) return; lastType = n; }
+    if(!ctx || ctx.state !== 'running') return;
+    SOUNDS[name](ctx.currentTime + .005);
+  }
+  function humStart(){
+    if(humNodes || !on || !ctx || ctx.state !== 'running') return;
+    var t = ctx.currentTime, g = ctx.createGain(), f = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator();
+    a.type = 'sawtooth'; a.frequency.value = 60; b.type = 'sine'; b.frequency.value = 120;
+    f.type = 'lowpass'; f.frequency.value = 200;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.011, t + .35);
+    a.connect(f); b.connect(f); f.connect(g); g.connect(out);
+    a.start(t); b.start(t);
+    humNodes = {g:g, a:a, b:b};
+  }
+  function humStop(){
+    if(!humNodes) return;
+    var h = humNodes, t = ctx.currentTime; humNodes = null;
+    h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.exponentialRampToValueAtTime(0.0001, t + .25);
+    h.a.stop(t + .3); h.b.stop(t + .3);
+  }
+  var ladder = document.getElementById('ladder'), ladderSeen = true;
+  if(ladder && 'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ ladderSeen = es[0].isIntersecting; sync(); }).observe(ladder);
+  }
+  function sync(){ if(humWant && on && ladderSeen && !document.hidden) humStart(); else humStop(); }
+  document.addEventListener('visibilitychange', sync);
+  function show(){
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? 'Sound on' : 'Sound off';
+  }
+  btn.addEventListener('click', function(){
+    on = !on;
+    try{ localStorage.setItem('sound', on ? 'on' : 'off'); }catch(e){}
+    show();
+    if(on){ ready(); setTimeout(function(){ play('toggle'); sync(); }, 30); } else humStop();
+  });
+  if(on){
+    var wake = function(){ ready(); sync(); removeEventListener('pointerdown', wake, true); removeEventListener('keydown', wake, true); };
+    addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
+  }
+  show();
+  window.SFX = {play: play, hum: function(v){ humWant = v; sync(); }};
+})();
+</script>
+<style>
+.track b{position:absolute;left:50%;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(37,169,141,.18);opacity:0;transition:opacity .3s;pointer-events:none;z-index:2}
+.track b.on{opacity:1}
+.job.ping::after{content:"";position:absolute;left:198px;top:8px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid var(--accent);animation:ping .8s ease-out both;pointer-events:none}
+.job.ping .when{animation:sig 1.2s ease both}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.8);opacity:0}}
+@keyframes sig{0%,35%{color:var(--accent)}}
+@media (max-width:760px){.job.ping::after{left:-2px;top:6px}}
+main section > h2[data-n]::before{content:attr(data-n)}
+.skills > div.lit .chips li{animation:lamp .6s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+@keyframes lamp{0%{background:transparent;border-color:var(--line)}40%{background:rgba(37,169,141,.25);border-color:var(--accent);color:var(--ink)}}
+.titleblock.tb-draw{position:relative;border-color:transparent!important}
+.titleblock.tb-draw > div{border-color:transparent!important;opacity:0;transition:opacity .5s}
+.titleblock.tb-go > div{opacity:1}
+.tb-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}
+.tb-svg *{fill:none;stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)}
+.tb-go .tb-svg *{stroke-dashoffset:0}
+.ill .dim line,.ill .dim path{fill:none;stroke:var(--ink-soft);stroke-width:1.1;stroke-linecap:round}
+.ill .dim text{fill:var(--ink-soft);stroke:none;font:500 9px var(--mono);letter-spacing:.04em;text-anchor:middle;dominant-baseline:middle}
+.ill .dim .dl{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease}
+.ill .dim text{opacity:0;transition:opacity .4s ease .5s}
+.ill.dim-in .dim .dl{stroke-dashoffset:0}
+.ill.dim-in .dim text{opacity:1}
+.ill .io{transform-box:fill-box;transform-origin:center}
+.ill .pulse{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:14 100;stroke-dashoffset:14;opacity:0}
+.ill .gear{transform-origin:96px 75px;transition:transform 1.4s cubic-bezier(.3,.7,.2,1)}
+.ill .slide{transition:transform 1s ease .15s}
+.ill .arm{transform-origin:89px 104px;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.ill .tank{transform-origin:0 128px;transition:transform 1.2s ease}
+.ill .level{transition:transform 1.2s ease}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .proj:hover .ill .io{animation:io .8s ease both;animation-delay:calc(var(--d,0) * .15s)}
+  .proj:hover .ill .pulse{animation:wirepulse 1s linear both;animation-delay:calc(.3s + var(--d,0) * .14s)}
+  .proj:hover .ill .lamp{animation:io .7s ease 1.25s both}
+  .proj:hover .ill .arc{animation:arc 1.2s ease infinite;animation-delay:calc(var(--d,0) * .18s)}
+  .proj:hover .ill .gear{transform:rotate(90deg)}
+  .proj:hover .ill .slide{transform:translateX(-56px)}
+  .proj:hover .ill .arm{transform:rotate(-9deg)}
+  .proj:hover .ill .trace{animation:sweep 1.1s ease both}
+  .proj:hover .ill .trace + .trace{animation-delay:.15s}
+  .proj:hover .ill .tank{transform:scaleY(1.2)}
+  .proj:hover .ill .level{transform:translateY(-9.6px)}
+}
+@keyframes io{0%,100%{opacity:1;transform:none}30%{opacity:.2}60%{opacity:1;transform:scale(1.4)}}
+@keyframes wirepulse{0%{stroke-dashoffset:14;opacity:1}90%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes arc{0%,100%{opacity:1}40%{opacity:.15}}
+@keyframes sweep{0%{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}100%{stroke-dasharray:var(--len);stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.skills > div.lit .chips li,.job.ping::after,.job.ping .when{animation:none}.ill .dim *{transition:none}}
+</style>
+<script>
+(function(){
+  var NS = 'http://www.w3.org/2000/svg', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function mk(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for(var k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+  function whenBuilt(el, cb){
+    var sw = window.cursorSwarm, fired = false;
+    function go(){ if(!fired){ fired = true; cb(); } }
+    if(!sw || sw.state !== 'running') return go();
+    var rec = (sw.records || []).find(function(r){ return r.el === el; });
+    if(!rec || rec.state === 'built') return go();
+    sw.on('build', function(e){ if(e === el) go(); });
+    sw.on('stop', go); sw.on('done', go);
+  }
+  function seen(el, thr, cb){
+    if(!('IntersectionObserver' in window)) return cb();
+    var io = new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); cb(); } }, {threshold:thr});
+    io.observe(el);
+  }
+
+  function heads(){
+    document.querySelectorAll('main section > h2').forEach(function(h, i){
+      var fin = (i + 1 < 10 ? '0' : '') + (i + 1);
+      h.dataset.n = fin;
+      if(RM) return;
+      seen(h, .6, function(){ whenBuilt(h, function(){
+        var n = 0, t = setInterval(function(){
+          if(++n > 9){ clearInterval(t); h.dataset.n = fin; return; }
+          var r = Math.floor(Math.random() * 100); h.dataset.n = (r < 10 ? '0' : '') + r;
+        }, 45);
+      }); });
+    });
+  }
+
+  function skills(){
+    document.querySelectorAll('.skills .chips').forEach(function(ul){ Array.prototype.forEach.call(ul.children, function(li, i){ li.style.setProperty('--k', i); }); });
+    if(RM) return;
+    document.querySelectorAll('.focus button').forEach(function(b){
+      b.addEventListener('click', function(){
+        var groups = document.querySelectorAll('.skills > div');
+        groups.forEach(function(g){ g.classList.remove('lit'); });
+        void document.body.offsetWidth;
+        groups.forEach(function(g){ if(g.classList.contains('hit')) g.classList.add('lit'); });
+      });
+    });
+  }
+
+  function footer(){
+    var tb = document.querySelector('.titleblock');
+    if(!tb || RM || innerWidth <= 760 || !('IntersectionObserver' in window)) return;
+    tb.classList.add('tb-draw');
+    seen(tb, .6, function(){
+      var r = tb.getBoundingClientRect(), w = tb.clientWidth, h = tb.clientHeight, ox = r.left + tb.clientLeft;
+      var svg = mk('svg', {'class':'tb-svg', viewBox:'0 0 ' + w + ' ' + h, 'aria-hidden':'true'});
+      mk('rect', {x:.5, y:.5, width:w - 1, height:h - 1, rx:15, pathLength:1}, svg);
+      var cells = Array.prototype.slice.call(tb.children);
+      cells.forEach(function(c, i){
+        c.style.transitionDelay = (.45 + i * .08) + 's';
+        if(i === 0) return;
+        var x = Math.round(c.getBoundingClientRect().left - ox) + .5;
+        var l = mk('line', {x1:x, y1:0, x2:x, y2:h, pathLength:1}, svg);
+        l.style.transitionDelay = (.35 + i * .08) + 's';
+      });
+      tb.appendChild(svg);
+      void tb.offsetWidth; svg.getBoundingClientRect(); tb.classList.add('tb-go');
+      setTimeout(function(){
+        tb.classList.remove('tb-draw');
+        svg.style.opacity = 0;
+        setTimeout(function(){ svg.remove(); tb.classList.remove('tb-go'); cells.forEach(function(c){ c.style.transitionDelay = ''; }); }, 450);
+      }, 1900);
+    });
+  }
+
+  function drawings(){
+    document.querySelectorAll('figure.media').forEach(function(fig){
+      var svg = fig.querySelector('svg.ill'); if(!svg) return;
+      var q = function(s){ return Array.prototype.slice.call(svg.querySelectorAll(s)); };
+      function wrap(els, cls){ var g = mk('g', {'class':cls}); els[0].parentNode.insertBefore(g, els[0]); els.forEach(function(e){ g.appendChild(e); }); return g; }
+      function tag(els, cls){ els.forEach(function(e, i){ e.classList.add(cls); e.style.setProperty('--d', i); }); }
+      var k = fig.dataset.media;
+      if(k === 'plc-home'){
+        var dots = q('circle.amber');
+        tag(dots.slice(0, 3), 'io'); tag(dots.slice(3), 'lamp');
+        q('path.s').slice(0, 3).forEach(function(p, i){
+          var c = mk('path', {d:p.getAttribute('d'), 'class':'pulse', pathLength:100}, svg);
+          c.style.setProperty('--d', i);
+        });
+      } else if(k === 'mini-home'){
+        tag(q('path.amber-s'), 'arc'); tag(q('circle.amber'), 'io');
+      } else if(k === 'tooling'){
+        var cs = q('circle.s'); wrap([cs[0], cs[1], svg.querySelector('g.s')], 'gear');
+        q('circle.amber')[0].classList.add('slide');
+      } else if(k === 'robots'){
+        wrap([svg.querySelector('path[d^="M89"]')].concat(q('circle.s'), [svg.querySelector('path[d^="M214"]')], q('circle.amber')), 'arm');
+      } else if(k === 'circuits'){
+        [svg.querySelector('path.amber-s'), svg.querySelector('path[d^="M30 100"]')].forEach(function(p){ p.classList.add('trace'); p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 2); });
+      } else if(k === 'sump'){
+        q('path.tint')[0].classList.add('tank');
+        wrap([svg.querySelector('path.s[d^="M50 80"]'), q('circle.s')[0]], 'level');
+        tag(q('circle.amber'), 'io');
+      }
+      var bb; try{ bb = svg.getBBox(); }catch(e){ return; }
+      if(!bb.width) return;
+      var x1 = Math.round(bb.x), x2 = Math.round(bb.x + bb.width), top = Math.round(bb.y + bb.height) + 3, y = Math.min(top + 9, 143), mid = (x1 + x2) / 2;
+      var g = mk('g', {'class':'dim'}, svg);
+      mk('line', {x1:x1, y1:top, x2:x1, y2:y + 4, 'class':'dl', pathLength:1}, g);
+      mk('line', {x1:x2, y1:top, x2:x2, y2:y + 4, 'class':'dl', pathLength:1}, g);
+      mk('line', {x1:x1, y1:y, x2:mid - 15, y2:y, 'class':'dl', pathLength:1}, g);
+      mk('line', {x1:x2, y1:y, x2:mid + 15, y2:y, 'class':'dl', pathLength:1}, g);
+      mk('path', {d:'M' + (x1 - 3) + ' ' + (y + 3) + ' L' + (x1 + 3) + ' ' + (y - 3) + ' M' + (x2 - 3) + ' ' + (y + 3) + ' L' + (x2 + 3) + ' ' + (y - 3), 'class':'dl', pathLength:1}, g);
+      var t = mk('text', {x:mid, y:y + .5}, g); t.textContent = fig.dataset.dim || 'NTS';
+      if(RM) svg.classList.add('dim-in');
+      else seen(svg, .35, function(){ setTimeout(function(){ svg.classList.add('dim-in'); }, 1300); });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){ heads(); skills(); footer(); drawings(); });
 })();
 </script>
 <script data-goatcounter="https://akilsrirama.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
